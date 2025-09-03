@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>墨韵江南 - 上海公园中国画展</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // 棕色系主色调
+                        brown: {
+                            50: '#FAF5F0',
+                            100: '#F5EBE0',
+                            200: '#E6D5C1',
+                            300: '#D2B48C',
+                            400: '#BC8F8F',
+                            500: '#8B5A2B',    // 主要棕色
+                            600: '#804000',
+                            700: '#663300',
+                            800: '#502800',
+                            900: '#3D1C00',
+                        },
+                        // 深绿色强调色
+                        green: {
+                            800: '#0F4C3A',    // 深绿强调色
+                            700: '#1A5D48',
+                        }
+                    },
+                    fontFamily: {
+                        song: ['"Noto Serif SC"', 'serif'],
+                        kai: ['"Noto Serif SC"', 'serif'],
+                    },
+                    boxShadow: {
+                        'art': '0 4px 6px -1px rgba(139, 90, 43, 0.2), 0 2px 4px -1px rgba(139, 90, 43, 0.1)',
+                        'art-hover': '0 10px 15px -3px rgba(139, 90, 43, 0.3), 0 4px 6px -2px rgba(139, 90, 43, 0.15)',
+                    }
+                },
+            }
+        }
+    </script>
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            }
+            .transition-transform-shadow {
+                transition-property: transform, box-shadow;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    </style>
+    <style>
+        /* 导入中文字体 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+        
+        /* 全局动画设置 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* 地图标记动画 */
+        .map-marker {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* 画作卡片悬停动画 */
+        .art-card {
+            transition: all 0.3s ease;
+        }
+        
+        /* 加载动画 */
+        .loader {
+            border-top-color: #8B5A2B;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-brown-50 font-song text-brown-800">
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-brown-50/90 backdrop-blur-sm shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-2">
+                <i class="fa fa-paint-brush text-green-800 text-2xl"></i>
+                <h1 class="text-xl font-kai font-bold text-brown-700">墨韵江南</h1>
+            </a>
+            
+            <!-- 桌面导航 - 在移动设备上隐藏 -->
+            <nav class="hidden md:flex space-x-6">
+                <a href="#exhibition" class="text-brown-700 hover:text-green-800 transition-colors font-medium">展览介绍</a>
+                <a href="#map" class="text-brown-700 hover:text-green-800 transition-colors font-medium">公园地图</a>
+                <a href="#gallery" class="text-brown-700 hover:text-green-800 transition-colors font-medium">画作欣赏</a>
+            </nav>
+            
+            <!-- 汉堡菜单按钮 - 仅在移动设备上显示 -->
+            <button id="menu-toggle" class="md:hidden text-brown-700 focus:outline-none">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-brown-100 shadow-md absolute w-full">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#exhibition" class="text-brown-700 hover:text-green-800 py-2 transition-colors">展览介绍</a>
+                <a href="#map" class="text-brown-700 hover:text-green-800 py-2 transition-colors">公园地图</a>
+                <a href="#gallery" class="text-brown-700 hover:text-green-800 py-2 transition-colors">画作欣赏</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="relative pt-24 pb-16 md:pt-32 md:pb-24 bg-gradient-to-b from-brown-100 to-brown-50">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col items-center text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-kai font-bold text-brown-800 leading-tight mb-4">
+                    上海公园中国画展
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-brown-600 max-w-lg mb-8">
+                    探索城市绿洲中的传统艺术，感受自然与人文的和谐共鸣
+                </p>
+                
+                <!-- 搜索框 -->
+                <div class="w-full max-w-md relative mb-8">
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="搜索画作或公园..." 
+                        class="w-full py-3 px-5 pr-12 rounded-full bg-white border border-brown-200 focus:border-green-800 focus:ring-2 focus:ring-green-800/20 focus:outline-none transition-all shadow-sm"
+                    >
+                    <button id="search-btn" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-brown-500 hover:text-green-800 transition-colors">
+                        <i class="fa fa-search text-lg"></i>
+                    </button>
+                </div>
+                
+                <!-- 搜索结果提示 -->
+                <div id="search-results" class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-lg overflow-hidden z-40 max-w-md mx-auto">
+                    <div class="p-4 border-b border-brown-100">
+                        <p class="text-sm text-brown-500">搜索结果:</p>
+                    </div>
+                    <div id="results-container" class="max-h-60 overflow-y-auto scrollbar-hide">
+                        <!-- 搜索结果将通过JS动态填充 -->
+                    </div>
+                </div>
+                
+                <a href="#gallery" class="flex items-center space-x-2 bg-green-800 text-white px-6 py-3 rounded-full hover:bg-green-700 transition-colors shadow-md">
+                    <span>浏览画作</span>
+                    <i class="fa fa-arrow-down"></i>
+                </a>
+            </div>
+        </div>
+        
+        <!-- 装饰元素 -->
+        <div class="absolute bottom-0 left-0 w-full h-16 bg-repeat-x" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDEyODAgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0tMTYgMEwxMjg1IDE2S00xNiAwVjE2SDEyODVWMFoiIGZpbGw9IiNGQUY1RjAiLz4KPHBhdGggZD0iTTEyODAgMEg2NDB2MTZIMTI4MFYwWiIgZmlsbD0iI0UyRDVDMSIvPgo8cGF0aCBkPSJNMzIwIDBIMHYxNkgzMjBWMFoiIGZpbGw9IiNEMkI0OEMiLz4KPC9zdmc+Cg==');"></div>
+    </section>
+
+    <!-- 展览介绍 -->
+    <section id="exhibition" class="py-16 bg-brown-50">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col items-center mb-12">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-kai font-bold text-brown-800 mb-4 text-center">展览介绍</h2>
+                <div class="w-20 h-1 bg-green-800 rounded-full"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="order-2 md:order-1">
+                    <h3 class="text-xl font-semibold text-brown-700 mb-4">墨韵江南：城市园林中的诗意</h3>
+                    <p class="text-brown-600 mb-4 leading-relaxed">
+                        本次展览汇集了上海各大公园的经典景致，通过中国画的传统技法，展现了江南园林的独特韵味。从豫园的曲径通幽到世纪公园的现代造景，每一幅作品都凝聚了艺术家对自然与人文的深刻理解。
+                    </p>
+                    <p class="text-brown-600 mb-6 leading-relaxed">
+                        展览期间，您可以通过我们的交互式地图，探索这些画作背后的实景地点，亲身感受艺术与现实的交融之美。
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <div class="flex items-center space-x-2 bg-brown-100 px-4 py-2 rounded-full">
+                            <i class="fa fa-calendar text-green-800"></i>
+                            <span class="text-sm">2023年6月1日 - 12月31日</span>
+                        </div>
+                        <div class="flex items-center space-x-2 bg-brown-100 px-4 py-2 rounded-full">
+                            <i class="fa fa-map-marker text-green-800"></i>
+                            <span class="text-sm">上海博物馆</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-1 md:order-2 rounded-lg overflow-hidden shadow-lg transform rotate-1 hover:rotate-0 transition-transform duration-300">
+                    <img src="https://picsum.photos/id/1036/800/600" alt="展览现场照片，展示多幅中国画作品挂在墙上，观众正在欣赏" class="w-full h-auto">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 公园地图 -->
+    <section id="map" class="py-16 bg-brown-100">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col items-center mb-12">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-kai font-bold text-brown-800 mb-4 text-center">公园地图</h2>
+                <div class="w-20 h-1 bg-green-800 rounded-full"></div>
+                <p class="text-brown-600 mt-4 text-center max-w-lg">探索上海各公园位置，发现隐藏在城市中的自然与艺术之美</p>
+            </div>
+            
+            <!-- 交互式地图容器 -->
+            <div class="relative bg-white rounded-xl shadow-md overflow-hidden h-[400px] md:h-[500px] mb-6">
+                <!-- 简化版上海地图背景 -->
+                <img src="https://picsum.photos/id/1016/1200/800" alt="上海地图背景" class="w-full h-full object-cover opacity-80">
+                
+                <!-- 地图标记点 - 这些将通过JS实现交互 -->
+                <div class="map-marker absolute top-[30%] left-[40%] w-6 h-6 bg-green-800 rounded-full flex items-center justify-center cursor-pointer" data-park="yuyuan">
+                    <i class="fa fa-map-pin text-white"></i>
+                </div>
+                
+                <div class="map-marker absolute top-[45%] left-[60%] w-6 h-6 bg-green-800 rounded-full flex items-center justify-center cursor-pointer" data-park="shijigongyuan">
+                    <i class="fa fa-map-pin text-white"></i>
+                </div>
+                
+                <div class="map-marker absolute top-[25%] left-[70%] w-6 h-6 bg-green-800 rounded-full flex items-center justify-center cursor-pointer" data-park="hongkou">
+                    <i class="fa fa-map-pin text-white"></i>
+                </div>
+                
+                <div class="map-marker absolute top-[55%] left-[35%] w-6 h-6 bg-green-800 rounded-full flex items-center justify-center cursor-pointer" data-park="gucun">
+                    <i class="fa fa-map-pin text-white"></i>
+                </div>
+                
+                <!-- 地图控制按钮 -->
+                <div class="absolute top-4 right-4 flex flex-col space-y-2">
+                    <button class="w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center text-brown-700 hover:bg-brown-100 transition-colors">
+                        <i class="fa fa-plus"></i>
+                    </button>
+                    <button class="w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center text-brown-700 hover:bg-brown-100 transition-colors">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 公园列表 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer" data-park="yuyuan">
+                    <h3 class="font-semibold text-brown-800">豫园</h3>
+                    <p class="text-sm text-brown-600">古典园林的代表，江南园林艺术的瑰宝</p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer" data-park="shijigongyuan">
+                    <h3 class="font-semibold text-brown-800">世纪公园</h3>
+                    <p class="text-sm text-brown-600">现代城市公园，融合东西方园林风格</p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer" data-park="hongkou">
+                    <h3 class="font-semibold text-brown-800">虹口公园</h3>
+                    <p class="text-sm text-brown-600">历史悠久的城市公园，文化底蕴深厚</p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer" data-park="gucun">
+                    <h3 class="font-semibold text-brown-800">顾村公园</h3>
+                    <p class="text-sm text-brown-600">以樱花闻名的大型郊野公园</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 画作欣赏 -->
+    <section id="gallery" class="py-16 bg-brown-50">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col items-center mb-12">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-kai font-bold text-brown-800 mb-4 text-center">画作欣赏</h2>
+                <div class="w-20 h-1 bg-green-800 rounded-full"></div>
+                <p class="text-brown-600 mt-4 text-center max-w-lg">精选上海各大公园的中国画作，感受传统艺术与自然之美</p>
+            </div>
+            
+            <!-- 画作分类标签 -->
+            <div class="flex overflow-x-auto scrollbar-hide space-x-2 mb-8 pb-2">
+                <button class="whitespace-nowrap px-4 py-2 bg-green-800 text-white rounded-full text-sm">全部画作</button>
+                <button class="whitespace-nowrap px-4 py-2 bg-brown-100 text-brown-700 rounded-full text-sm hover:bg-brown-200 transition-colors">山水</button>
+                <button class="whitespace-nowrap px-4 py-2 bg-brown-100 text-brown-700 rounded-full text-sm hover:bg-brown-200 transition-colors">花鸟</button>
+                <button class="whitespace-nowrap px-4 py-2 bg-brown-100 text-brown-700 rounded-full text-sm hover:bg-brown-200 transition-colors">建筑</button>
+                <button class="whitespace-nowrap px-4 py-2 bg-brown-100 text-brown-700 rounded-full text-sm hover:bg-brown-200 transition-colors">人物</button>
+                <button class="whitespace-nowrap px-4 py-2 bg-brown-100 text-brown-700 rounded-full text-sm hover:bg-brown-200 transition-colors">四季</button>
+            </div>
+            
+            <!-- 画作网格 -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                <!-- 画作卡片 1 -->
+                <div class="art-card bg-white rounded-lg overflow-hidden shadow-art hover:shadow-art-hover hover:-translate-y-1 cursor-pointer" data-art="1">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="https://picsum.photos/id/1015/600/600" alt="豫园春景图，展示了古典园林中的亭台楼阁和春季花卉" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-semibold text-brown-800 text-sm md:text-base truncate">豫园春景</h3>
+                        <p class="text-brown-600 text-xs md:text-sm">王明明 · 2022</p>
+                    </div>
+                </div>
+                
+                <!-- 画作卡片 2 -->
+                <div class="art-card bg-white rounded-lg overflow-hidden shadow-art hover:shadow-art-hover hover:-translate-y-1 cursor-pointer" data-art="2">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="https://picsum.photos/id/1018/600/600" alt="世纪公园秋景图，描绘了秋天的树木和湖泊" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-semibold text-brown-800 text-sm md:text-base truncate">世纪秋色</h3>
+                        <p class="text-brown-600 text-xs md:text-sm">李小可 · 2021</p>
+                    </div>
+                </div>
+                
+                <!-- 画作卡片 3 -->
+                <div class="art-card bg-white rounded-lg overflow-hidden shadow-art hover:shadow-art-hover hover:-translate-y-1 cursor-pointer" data-art="3">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="https://picsum.photos/id/1019/600/600" alt="虹口公园竹林图，展现了茂密的竹林和小径" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-semibold text-brown-800 text-sm md:text-base truncate">竹影清风</h3>
+                        <p class="text-brown-600 text-xs md:text-sm">范曾 · 2020</p>
+                    </div>
+                </div>
+                
+                <!-- 画作卡片 4 -->
+                <div class="art-card bg-white rounded-lg overflow-hidden shadow-art hover:shadow-art-hover hover:-translate-y-1 cursor-pointer" data-art="4">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="https://picsum.photos/id/1039/600/600" alt="顾村公园樱花图，描绘了盛开的樱花和赏花的游人" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-semibold text-brown-800 text-sm md:text-base truncate">樱园雅集</h3>
+                        <p class="text-brown-600 text-xs md:text-sm">杨晓阳 · 2023</p>
+                    </div>
+                </div>
+                
+                <!-- 画作卡片 5 -->
+                <div class="art-card bg-white rounded-lg overflow-hidden shadow-art hover:shadow-art-hover hover:-translate-y-1 cursor-pointer" data-art="5">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="https://picsum.photos/id/1037/600/600" alt="豫园荷花池，展示了夏季荷花盛开的景象" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-semibold text-brown-800 text-sm md:text-base truncate">曲院风荷</h3>
+                        <p class="text-brown-600 text-xs md:text-sm">何家英 · 2022</p>
+                    </div>
+                </div>
+                
+                <!-- 画作卡片 6 -->
+                <div class="art-card bg-white rounded-lg overflow-hidden shadow-art hover:shadow-art-hover hover:-translate-y-1 cursor-pointer" data-art="6">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="https://picsum.photos/id/1043/600/600" alt="世纪公园雪景图，描绘了冬季公园的宁静景象" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-semibold text-brown-800 text-sm md:text-base truncate">雪映寒梅</h3>
+                        <p class="text-brown-600 text-xs md:text-sm">冯远 · 2021</p>
+                    </div>
+                </div>
+                
+                <!-- 画作卡片 7 -->
+                <div class="art-card bg-white rounded-lg overflow-hidden shadow-art hover:shadow-art-hover hover:-translate-y-1 cursor-pointer" data-art="7">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="https://picsum.photos/id/1056/600/600" alt="虹口公园荷塘秋色，展示了秋天的残荷景象" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-semibold text-brown-800 text-sm md:text-base truncate">残荷听雨</h3>
+                        <p class="text-brown-600 text-xs md:text-sm">吴长江 · 2020</p>
+                    </div>
+                </div>
+                
+                <!-- 画作卡片 8 -->
+                <div class="art-card bg-white rounded-lg overflow-hidden shadow-art hover:shadow-art-hover hover:-translate-y-1 cursor-pointer" data-art="8">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="https://picsum.photos/id/1063/600/600" alt="顾村公园竹林小径，描绘了竹林中的小路和远处的亭台" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-semibold text-brown-800 text-sm md:text-base truncate">竹林幽径</h3>
+                        <p class="text-brown-600 text-xs md:text-sm">徐里 · 2023</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 加载更多按钮 -->
+            <div class="flex justify-center mt-10">
+                <button id="load-more" class="px-6 py-3 border-2 border-brown-300 text-brown-700 rounded-full hover:bg-brown-100 transition-colors flex items-center space-x-2">
+                    <span>加载更多</span>
+                    <i class="fa fa-refresh"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-brown-800 text-brown-100 py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fa fa-paint-brush text-green-800 text-2xl"></i>
+                        <h2 class="text-xl font-kai font-bold">墨韵江南</h2>
+                    </div>
+                    <p class="text-brown-300 text-sm mb-4">
+                        探索城市绿洲中的传统艺术，感受自然与人文的和谐共鸣。
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-brown-300 hover:text-white transition-colors">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-brown-300 hover:text-white transition-colors">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-brown-300 hover:text-white transition-colors">
+                            <i class="fa fa-instagram text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">快速链接</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#exhibition" class="text-brown-300 hover:text-white transition-colors">展览介绍</a></li>
+                        <li><a href="#map" class="text-brown-300 hover:text-white transition-colors">公园地图</a></li>
+                        <li><a href="#gallery" class="text-brown-300 hover:text-white transition-colors">画作欣赏</a></li>
+                        <li><a href="#" class="text-brown-300 hover:text-white transition-colors">关于我们</a></li>
+                        <li><a href="#" class="text-brown-300 hover:text-white transition-colors">联系信息</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">联系我们</h3>
+                    <ul class="space-y-2 text-sm text-brown-300">
+                        <li class="flex items-start space-x-2">
+                            <i class="fa fa-map-marker mt-1"></i>
+                            <span>上海市黄浦区人民大道201号</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fa fa-phone"></i>
+                            <span>021-12345678</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fa fa-envelope"></i>
+                            <span>info@moyunjiangnan.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-brown-700 mt-8 pt-8 text-center text-sm text-brown-400">
+                <p>© 2023 墨韵江南 - 上海公园中国画展. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 公园详情模态框 -->
+    <div id="park-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="relative">
+                <img id="park-image" src="" alt="" class="w-full h-56 object-cover rounded-t-xl">
+                <button id="close-park-modal" class="absolute top-4 right-4 w-8 h-8 bg-black/50 rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <h3 id="park-title" class="text-xl font-bold text-brown-800 mb-2"></h3>
+                <div class="flex items-center space-x-1 text-sm text-brown-500 mb-4">
+                    <i class="fa fa-map-marker text-green-800"></i>
+                    <span id="park-location"></span>
+                </div>
+                <p id="park-description" class="text-brown-600 mb-6 leading-relaxed"></p>
+                
+                <h4 class="font-semibold text-brown-700 mb-3">相关画作</h4>
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                    <img src="https://picsum.photos/id/1015/300/300" alt="相关画作缩略图" class="rounded cursor-pointer hover:opacity-80 transition-opacity" data-art="1">
+                    <img src="https://picsum.photos/id/1037/300/300" alt="相关画作缩略图" class="rounded cursor-pointer hover:opacity-80 transition-opacity" data-art="5">
+                    <img src="https://picsum.photos/id/1043/300/300" alt="相关画作缩略图" class="rounded cursor-pointer hover:opacity-80 transition-opacity" data-art="6">
+                </div>
+                
+                <a href="#gallery" class="block w-full py-3 bg-green-800 text-white text-center rounded-lg hover:bg-green-700 transition-colors">
+                    查看全部相关画作
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 画作详情模态框 -->
+    <div id="art-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="relative">
+                <img id="art-image" src="" alt="" class="w-full h-64 object-contain bg-brown-50 rounded-t-xl">
+                <button id="close-art-modal" class="absolute top-4 right-4 w-8 h-8 bg-black/50 rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <h3 id="art-title" class="text-xl font-bold text-brown-800 mb-1"></h3>
+                <p id="art-artist" class="text-brown-600 mb-4"></p>
+                
+                <div class="bg-brown-50 p-4 rounded-lg mb-6">
+                    <h4 class="font-semibold text-brown-700 mb-2">作品简介</h4>
+                    <p id="art-description" class="text-brown-600 text-sm leading-relaxed"></p>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="font-semibold text-brown-700 mb-3">创作背景</h4>
+                    <p id="art-background" class="text-brown-600 text-sm leading-relaxed"></p>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="font-semibold text-brown-700 mb-3">所属公园</h4>
+                    <div class="flex items-center space-x-3 bg-brown-100 p-3 rounded-lg cursor-pointer" id="art-park" data-park="">
+                        <img src="" alt="" id="art-park-image" class="w-12 h-12 rounded object-cover">
+                        <div>
+                            <p id="art-park-name" class="font-medium text-brown-800"></p>
+                            <p id="art-park-location" class="text-xs text-brown-500"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="share-art" class="block w-full py-3 border-2 border-brown-300 text-brown-700 text-center rounded-lg hover:bg-brown-100 transition-colors flex items-center justify-center space-x-2">
+                    <i class="fa fa-share-alt"></i>
+                    <span>分享这幅作品</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载动画 -->
+    <div id="loader" class="fixed inset-0 bg-brown-50/80 z-50 hidden flex items-center justify-center">
+        <div class="loader w-12 h-12 rounded-full border-4 border-brown-200"></div>
+    </div>
+
+    <script>
+        // 数据
+        const parksData = {
+            yuyuan: {
+                title: "豫园",
+                image: "https://picsum.photos/id/1031/800/500",
+                location: "黄浦区豫园路",
+                description: "豫园始建于明代嘉靖、隆庆年间，是江南古典园林的代表作之一。园内建筑布局精巧，古色古香，体现了明代园林建筑的特色。每年春季，园内花卉盛开，是绘画创作的绝佳素材。"
+            },
+            shijigongyuan: {
+                title: "世纪公园",
+                image: "https://picsum.photos/id/1039/800/500",
+                location: "浦东新区锦绣路",
+                description: "世纪公园是上海最大的城市公园之一，融合了东西方园林艺术的特点。公园内有大片草坪、湖泊和多样化的植物，四季景色各异，为艺术家提供了丰富的创作灵感。"
+            },
+            hongkou: {
+                title: "虹口公园",
+                image: "https://picsum.photos/id/1036/800/500",
+                location: "虹口区四川北路",
+                description: "虹口公园历史悠久，园内有茂密的树林、清澈的湖泊和多处历史建筑。公园以其宁静的氛围和丰富的自然景观著称，是许多画家喜爱的写生地点。"
+            },
+            gucun: {
+                title: "顾村公园",
+                image: "https://picsum.photos/id/1043/800/500",
+                location: "宝山区顾村镇",
+                description: "顾村公园是上海北部最大的郊野公园，以每年春季的樱花节闻名。园内种植了大量樱花树，春季樱花盛开时如云似霞，是绘画和摄影的热门地点。"
+            }
+        };
+        
+        const artworksData = {
+            1: {
+                title: "豫园春景",
+                artist: "王明明 · 2022",
+                image: "https://picsum.photos/id/1015/800/800",
+                description: "这幅作品描绘了豫园春季的美景，亭台楼阁掩映在盛开的花卉之中，展现了江南园林的精致与典雅。",
+                background: "画家在豫园写生多日，捕捉了春季不同时段的光影变化，最终创作了这幅充满生机与活力的作品。",
+                park: "yuyuan"
+            },
+            2: {
+                title: "世纪秋色",
+                artist: "李小可 · 2021",
+                image: "https://picsum.photos/id/1018/800/800",
+                description: "作品以浓墨重彩描绘了世纪公园的秋日景色，金黄的树叶与清澈的湖面相映成趣，构成一幅美丽的秋景图。",
+                background: "这幅画创作于2021年深秋，画家通过细腻的笔触和丰富的色彩变化，表现了上海秋天特有的韵味。",
+                park: "shijigongyuan"
+            },
+            3: {
+                title: "竹影清风",
+                artist: "范曾 · 2020",
+                image: "https://picsum.photos/id/1019/800/800",
+                description: "作品展现了虹口公园茂密的竹林景观，微风拂过，竹叶摇曳，光影交错，营造出宁静悠远的意境。",
+                background: "画家以传统水墨画技法创作了这幅作品，通过墨色的浓淡变化表现出竹林的层次感和空间感。",
+                park: "hongkou"
+            },
+            4: {
+                title: "樱园雅集",
+                artist: "杨晓阳 · 2023",
+                image: "https://picsum.photos/id/1039/800/800",
+                description: "这幅画描绘了顾村公园樱花盛开时的景象，游人在樱花树下赏樱、品茶、作画，呈现出一派和谐美好的画面。",
+                background: "作品创作于2023年顾村公园樱花节期间，画家将传统文人雅集的场景与现代公园赏花的情景相结合，展现了古今交融的美感。",
+                park: "gucun"
+            },
+            5: {
+                title: "曲院风荷",
+                artist: "何家英 · 2022",
+                image: "https://picsum.photos/id/1037/800/800",
+                description: "作品描绘了豫园夏季荷花池的景色，荷叶田田，荷花盛开，微风吹过，清香四溢，令人心旷神怡。",
+                background: "这幅画采用没骨画法表现荷花，色彩清新淡雅，笔法细腻，展现了荷花出淤泥而不染的高洁品质。",
+                park: "yuyuan"
+            },
+            6: {
+                title: "雪映寒梅",
+                artist: "冯远 · 2021",
+                image: "https://picsum.photos/id/1043/800/800",
+                description: "作品展现了世纪公园冬季雪景，白雪覆盖的枝头上点缀着绽放的梅花，红白相映，别有一番风味。",
+                background: "这幅画创作于2021年冬天下雪后，画家冒着严寒到公园写生，捕捉了雪后初晴梅花绽放的美丽瞬间。",
+                park: "shijigongyuan"
+            },
+            7: {
+                title: "残荷听雨",
+                artist: "吴长江 · 2020",
+                image: "https://picsum.photos/id/1056/800/800",
+                description: "作品描绘了虹口公园秋日荷塘的景象，残荷在雨中摇曳，虽已过盛花期，却别有一番萧瑟之美。",
+                background: "画家以写实的手法创作了这幅作品，通过残荷的形态表现出时间的流逝和生命的轮回，引人深思。",
+                park: "hongkou"
+            },
+            8: {
+                title: "竹林幽径",
+                artist: "徐里 · 2023",
+                image: "https://picsum.photos/id/1063/800/800",
+                description: "这幅画展现了顾村公园竹林中的小径，阳光透过竹叶洒下斑驳的光影，营造出幽静深远的意境。",
+                background: "作品采用传统山水画的构图方式，结合现代审美观念，创作出既有传统韵味又不失现代感的画面。",
+                park: "gucun"
+            }
+        };
+
+        // DOM元素
+        const navbar = document.getElementById('navbar');
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const parkModal = document.getElementById('park-modal');
+        const artModal = document.getElementById('art-modal');
+        const closeParkModal = document.getElementById('close-park-modal');
+        const closeArtModal = document.getElementById('close-art-modal');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const searchResults = document.getElementById('search-results');
+        const resultsContainer = document.getElementById('results-container');
+        const loadMoreBtn = document.getElementById('load-more');
+        const loader = document.getElementById('loader');
+        const artPark = document.getElementById('art-park');
+        const shareArtBtn = document.getElementById('share-art');
+
+        // 导航栏滚动效果
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2', 'shadow');
+                navbar.classList.remove('py-3', 'shadow-sm');
+            } else {
+                navbar.classList.add('py-3', 'shadow-sm');
+                navbar.classList.remove('py-2', 'shadow');
+            }
+        });
+
+        // 汉堡菜单切换
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 关闭移动菜单（点击菜单项后）
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // 公园模态框操作
+        function openParkModal(parkId) {
+            const park = parksData[parkId];
+            if (!park) return;
+            
+            document.getElementById('park-title').textContent = park.title;
+            document.getElementById('park-image').src = park.image;
+            document.getElementById('park-image').alt = park.title;
+            document.getElementById('park-location').textContent = park.location;
+            document.getElementById('park-description').textContent = park.description;
+            
+            parkModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeParkModalFunc() {
+            parkModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 画作模态框操作
+        function openArtModal(artId) {
+            const art = artworksData[artId];
+            if (!art) return;
+            
+            const park = parksData[art.park];
+            
+            document.getElementById('art-title').textContent = art.title;
+            document.getElementById('art-artist').textContent = art.artist;
+            document.getElementById('art-image').src = art.image;
+            document.getElementById('art-image').alt = art.title;
+            document.getElementById('art-description').textContent = art.description;
+            document.getElementById('art-background').textContent = art.background;
+            
+            document.getElementById('art-park-name').textContent = park.title;
+            document.getElementById('art-park-location').textContent = park.location;
+            document.getElementById('art-park-image').src = park.image;
+            document.getElementById('art-park-image').alt = park.title;
+            artPark.setAttribute('data-park', art.park);
+            
+            artModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArtModalFunc() {
+            artModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 绑定公园点击事件
+        document.querySelectorAll('.map-marker, [data-park]').forEach(el => {
+            if (el.id !== 'art-park') { // 排除画作详情中的公园链接
+                el.addEventListener('click', () => {
+                    const parkId = el.getAttribute('data-park');
+                    openParkModal(parkId);
+                });
+            }
+        });
+
+        // 画作卡片点击事件
+        document.querySelectorAll('.art-card, [data-art]').forEach(el => {
+            el.addEventListener('click', () => {
+                const artId = el.getAttribute('data-art');
+                openArtModal(artId);
+            });
+        });
+
+        // 画作详情中的公园点击事件
+        artPark.addEventListener('click', () => {
+            const parkId = artPark.getAttribute('data-park');
+            closeArtModalFunc();
+            setTimeout(() => {
+                openParkModal(parkId);
+            }, 300);
+        });
+
+        // 关闭模态框
+        closeParkModal.addEventListener('click', closeParkModalFunc);
+        closeArtModal.addEventListener('click', closeArtModalFunc);
+
+        // 点击模态框外部关闭
+        parkModal.addEventListener('click', (e) => {
+            if (e.target === parkModal) closeParkModalFunc();
+        });
+
+        artModal.addEventListener('click', (e) => {
+            if (e.target === artModal) closeArtModalFunc();
+        });
+
+        // 搜索功能
+        function performSearch(query) {
+            if (!query.trim()) {
+                searchResults.classList.add('hidden');
+                return;
+            }
+            
+            query = query.toLowerCase();
+            const results = [];
+            
+            // 搜索公园
+            Object.keys(parksData).forEach(key => {
+                const park = parksData[key];
+                if (park.title.toLowerCase().includes(query) || 
+                    park.location.toLowerCase().includes(query) ||
+                    park.description.toLowerCase().includes(query)) {
+                    results.push({
+                        type: 'park',
+                        id: key,
+                        title: park.title,
+                        subtitle: park.location
+                    });
+                }
+            });
+            
+            // 搜索画作
+            Object.keys(artworksData).forEach(key => {
+                const art = artworksData[key];
+                if (art.title.toLowerCase().includes(query) || 
+                    art.artist.toLowerCase().includes(query) ||
+                    art.description.toLowerCase().includes(query) ||
+                    art.background.toLowerCase().includes(query)) {
+                    results.push({
+                        type: 'art',
+                        id: key,
+                        title: art.title,
+                        subtitle: art.artist
+                    });
+                }
+            });
+            
+            // 显示结果
+            resultsContainer.innerHTML = '';
+            if (results.length === 0) {
+                resultsContainer.innerHTML = '<div class="p-4 text-center text-brown-500">没有找到匹配的结果</div>';
+            } else {
+                results.forEach(item => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'p-4 hover:bg-brown-50 transition-colors cursor-pointer flex justify-between items-center';
+                    resultItem.innerHTML = `
+                        <div>
+                            <p class="font-medium text-brown-800">${item.title}</p>
+                            <p class="text-sm text-brown-500">${item.subtitle}</p>
+                        </div>
+                        <i class="fa fa-${item.type === 'park' ? 'map-marker' : 'image'} text-green-800"></i>
+                    `;
+                    
+                    resultItem.addEventListener('click', () => {
+                        searchResults.classList.add('hidden');
+                        if (item.type === 'park') {
+                            openParkModal(item.id);
+                        } else {
+                            openArtModal(item.id);
+                        }
+                    });
+                    
+                    resultsContainer.appendChild(resultItem);
+                });
+            }
+            
+            searchResults.classList.remove('hidden');
+        }
+
+        searchBtn.addEventListener('click', () => {
+            performSearch(searchInput.value);
+        });
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch(searchInput.value);
+            }
+        });
+
+        // 点击页面其他地方关闭搜索结果
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !searchBtn.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        // 加载更多功能
+        loadMoreBtn.addEventListener('click', () => {
+            // 显示加载动画
+            loader.classList.remove('hidden');
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                // 复制现有画作并修改ID和图片
+                const gallery = document.querySelector('#gallery .grid');
+                const existingCards = document.querySelectorAll('#gallery .art-card');
+                const newCards = [];
+                
+                existingCards.forEach((card, index) => {
+                    const newId = parseInt(card.getAttribute('data-art')) + existingCards.length;
+                    const newCard = card.cloneNode(true);
+                    newCard.setAttribute('data-art', newId);
+                    
+                    // 修改图片
+                    const img = newCard.querySelector('img');
+                    const newImgId = 1070 + index; // 使用新的图片ID
+                    img.src = `https://picsum.photos/id/${newImgId}/600/600`;
+                    
+                    // 添加点击事件
+                    newCard.addEventListener('click', () => {
+                        openArtModal(newId.toString());
+                    });
+                    
+                    newCards.push(newCard);
+                });
+                
+                // 添加新卡片到画廊
+                newCards.forEach(card => {
+                    gallery.appendChild(card);
+                });
+                
+                // 隐藏加载动画
+                loader.classList.add('hidden');
+            }, 1500);
+        });
+
+        // 分享功能
+        shareArtBtn.addEventListener('click', () => {
+            const artTitle = document.getElementById('art-title').textContent;
+            if (navigator.share) {
+                navigator.share({
+                    title: `分享画作: ${artTitle}`,
+                    text: `我正在欣赏"${artTitle}"，一起来看看吧！`,
+                    url: window.location.href
+                }).catch(err => {
+                    console.log('分享失败:', err);
+                    alert('分享功能暂时不可用');
+                });
+            } else {
+                alert(`已复制"${artTitle}"的链接到剪贴板`);
+            }
+        });
+    </script>
+</body>
+</html>
